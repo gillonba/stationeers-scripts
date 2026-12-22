@@ -1,5 +1,5 @@
 # Regulates atmosphere in a greenhouse.  Keeps o2 below a threshold, co2 and n2 above a 
-# threshold, temperature below a threshold, and presure within a range
+# threshold, temperature below a threshold, and pressure within a range
 # Plants make O2, so O2 is only ever exhausted, never added.  CO2 also makes up pressure.
 # Poison (pollutant + N2O) above MAXPOISON evacuates down to EVACPRES, then refills.
 # Gas thresholds in moles (TotalMoles x Ratio), poison as a ratio, kPa, Kelvin.
