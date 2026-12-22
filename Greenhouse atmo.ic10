@@ -1,0 +1,87 @@
+# Regulates atmosphere in a greenhouse.  Keeps o2 below a threshold, co2 and n2 above a 
+# threshold, temperature below a threshold, and presure within a range
+# Plants make O2, so O2 is only ever exhausted, never added.  CO2 also makes up pressure.
+# Poison (pollutant + N2O) above MAXPOISON evacuates down to EVACPRES, then refills.
+# Gas thresholds in moles (TotalMoles x Ratio), poison as a ratio, kPa, Kelvin.
+# Cooler and inlets are optional; the script skips any pin left empty.
+
+alias Sensor d0  # Gas sensor in the greenhouse
+alias Exhaust d1 # Vent/pump that removes greenhouse air
+alias Cooler d2  # Wall cooler or similar, On when too hot
+alias O2In d3    # Unused: plants make the O2
+alias CO2In d4   # Carbon dioxide inlet, also used to make up pressure
+alias N2In d5    # Nitrogen inlet
+
+define MINO2 80        # O2 ceiling: exhaust when O2 moles exceed this
+define MINCO2 20       # Add CO2 below this many moles
+define MINN2 40        # Add N2 below this many moles
+define MAXTEMP 303     # Cool above this temperature Kelvin
+define MINPRES 80      # Add CO2 below this pressure kPa; normal exhaust stops here
+define MAXPRES 100     # Exhaust above this pressure kPa; never add gas above it
+define MAXPOISON 0.01  # Purge when pollutant + N2O ratio exceeds this
+define EVACPRES 10     # Purge evacuates down to this pressure kPa
+
+alias TMoles r1
+alias O2 r2
+alias CO2 r3
+alias N2 r4
+alias Pres r5
+alias Temp r6
+alias Room r7   # 1 while gas may be added
+alias Low r8    # 1 while pressure is below MINPRES
+alias Flag r9
+alias Purge r10 # 1 while evacuating poisoned air (latched)
+
+start:
+
+l TMoles Sensor TotalMoles
+l Pres Sensor Pressure
+slt Room Pres MAXPRES
+slt Low Pres MINPRES
+
+#Poison: start a purge only from full pressure, hold it until EVACPRES
+l Flag Sensor RatioPollutant
+l Temp Sensor RatioNitrousOxide
+add Flag Flag Temp
+sgt Flag Flag MAXPOISON
+select Flag Low 0 Flag
+or Purge Purge Flag
+sgt Flag Pres EVACPRES
+and Purge Purge Flag
+select Room Purge 0 Room
+
+#Exhaust: too much O2 or over pressure, never below MINPRES unless purging
+l O2 Sensor RatioOxygen
+mul O2 O2 TMoles
+sgt O2 O2 MINO2
+sgt Flag Pres MAXPRES
+or Flag Flag O2
+select Flag Low 0 Flag
+or Flag Flag Purge
+s Exhaust On Flag
+
+#CO2 inlet: top up CO2, and make up pressure when low
+l CO2 Sensor RatioCarbonDioxide
+mul CO2 CO2 TMoles
+slt CO2 CO2 MINCO2
+or CO2 CO2 Low
+and CO2 CO2 Room
+brdns CO2In 2
+s CO2In On CO2
+
+#N2 inlet: top up N2 only
+l N2 Sensor RatioNitrogen
+mul N2 N2 TMoles
+slt N2 N2 MINN2
+and N2 N2 Room
+brdns N2In 2
+s N2In On N2
+
+#Cooler
+l Temp Sensor Temperature
+sgt Temp Temp MAXTEMP
+brdns Cooler 2
+s Cooler On Temp
+
+yield
+j start

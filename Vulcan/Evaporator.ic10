@@ -1,0 +1,24 @@
+# Intended to control gas being cooled by an evaporator, specifically evaporating Pollutant on Vulcan
+
+
+alias Sensor d0
+alias Evaporator d3
+alias RegOut d5
+
+alias curTemp r0
+alias evapOn r1
+alias regOutOn r2
+
+define MINTEMP 283
+define MAXTEMP 293
+
+main:
+yield
+
+l curTemp Sensor Temperature
+slt regOutOn curTemp MAXTEMP
+sgt evapOn curTemp MINTEMP 
+s Evaporator On evapOn
+s RegOut On regOutOn 
+
+j main

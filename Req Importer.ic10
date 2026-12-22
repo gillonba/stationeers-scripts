@@ -1,0 +1,60 @@
+
+alias itemTypeMem d0
+alias stacker d1
+alias callerMem d2
+alias logicSorter d3 #should be a 
+alias indicator d4
+
+alias itemType r0
+alias sorterInstruction r1
+alias stackerContents r2
+
+#init
+l itemType itemTypeMem Setting
+
+#set the sorter instruction
+s logicSorter Mode 1 # Any.  Not _sure_ this is necessary but it's in the wiki sample
+clr logicSorter # Clear the sorter's stack
+sll sorterInstruction itemType 8
+or sorterInstruction sorterInstruction SorterInstruction.FilterPrefabHashEquals
+put logicSorter 0 sorterInstruction # Put the instruction in the sorter's memory
+
+loop:
+yield
+
+#Check the stacker _export_ slot for items.  Consider 0 (import) instead
+ls stackerContents stacker 1 Quantity
+bnez stackerContents snempty
+# We don't immediately assume the stacker in empty, rather we check a few more times in case the stacker needs some time to cycle
+s indicator Color 5 # Yellow
+s indicator On 1
+yield
+yield
+yield
+ls stackerContents stacker 1 Quantity
+bnez stackerContents snempty
+#yield
+#yield
+#yield
+#ls stackerContents stacker 1 Quantity
+#bnez stackerContents snempty
+#yield
+#yield
+#yield
+#ls stackerContents stacker 1 Quantity
+#bnez stackerContents snempty
+# If we got here, we can assume the stacker is in fact empty
+s indicator Color Color.Red
+s callerMem Setting itemType
+# Wait for fresh items to arrive to fill the stacker, for as long as we need
+swait:
+yield
+ls stackerContents stacker 1 Quantity
+bnez stackerContents snempty
+j swait
+
+snempty:
+s indicator Color Color.Green
+s indicator On 1
+s callerMem Setting 0
+j loop

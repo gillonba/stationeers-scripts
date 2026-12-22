@@ -1,0 +1,40 @@
+alias composter d0
+alias vent d1
+alias switch d2
+alias quantity r0
+alias input r1
+s db Setting -1
+
+start:
+s db Setting 1
+l r2 switch Open
+bgtz r2 turnon
+beqz r2 turnoff
+yield
+j start
+
+turnon:
+s db Setting 2
+s composter On 1
+s vent On 1
+l quantity composter Quantity
+bge quantity 3 grind
+yield
+j start
+
+grind:
+s db Setting 3
+gwait:
+s composter Activate 1
+l quantity composter Quantity
+ble quantity 2 start
+yield
+j gwait
+
+turnoff:
+s db Setting 4
+s composter On 0
+s vent On 0
+s switch Open 0
+yield
+j start

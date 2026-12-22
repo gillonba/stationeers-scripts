@@ -1,0 +1,43 @@
+#A simple mix controller for 66/33 O2 and 
+#Volatiles.  Connects to two pumps and a sensor 
+#on the output pipe.  Pressurizes the output 
+#pipe to MAXPRESSURE kpa.
+#TODO: add support for a toggle switch
+#TODO: add separate MAXPRESSURE values for ignited vs. cold
+
+alias Sensor d0
+alias O2In d1
+alias VolIn d2
+
+alias pctVol r0
+alias pctO2 r1
+alias pctVolCorr r2
+alias curPressure r3
+
+define MAXPRESSURE 5000
+
+main:
+yield
+s Sensor On 1
+l pctVol Sensor RatioVolatiles
+l pctO2 Sensor RatioOxygen
+div pctVolCorr pctVol 2
+l curPressure Sensor Pressure
+  
+bgt curPressure MAXPRESSURE overPressure
+bgt pctVolCorr pctO2 need2O
+bgt pctO2 pctVolCorr needVol
+j main
+
+overPressure:
+s O2In On 0
+s VolIn On 0
+j main
+need2O:
+s O2In On 1
+s VolIn On 0
+j main
+needVol:
+s O2In On 0
+s VolIn On 1
+j main

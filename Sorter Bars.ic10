@@ -1,0 +1,120 @@
+# Label a sorter as follows: sortFE
+# this sorter will now sort iron to the right output
+# and eveything else will go through the left.
+#
+#label sortAU for gold, sortCU for copper etc.
+#see the "define" for the full list.
+#Note: the naming is case sensitive
+#
+#this code uses named batch commands so apart from
+#labeling the sorter(s) correctly there is no other
+#setup needed.
+#
+#MOdified by Barron to work with Ingots instead of
+#Ore
+
+define sort -1009150565 #sorter prefab
+define FE -1301215609   #iron
+define CU -404336834 #copper
+define AU 226410516 #gold
+define SI -290196476 #silicon
+define NI -1406385572 #nickel
+define AG -929742000 #silver
+define CO -1778339150 #cobalt
+define C 1724793494 #coal
+define PB 2134647745 #lead
+define U -1516581844 #uranium
+define H2O 1217489948 #ice (water)
+define VOL 1253102035 #ice (volatiles)
+define N -1499471529 #ice (nitrice)
+
+st:
+#default setting for sorters
+move r0 0
+sb sort Mode 2
+sb sort Output -1
+sb sort On 1
+
+#checks each sorter and if value above 0
+#i.e. somthing is in the sorter jumps to that line
+lbns r0 sort HASH("sortFE") 0 OccupantHash 1
+bnezal r0 jfe
+lbns r0 sort HASH("sortCU") 0 OccupantHash 1
+bnezal r0 jcu
+lbns r0 sort HASH("sortAU") 0 OccupantHash 1
+bnezal r0 jau
+lbns r0 sort HASH("sortSI") 0 OccupantHash 1
+bnezal r0 jsi
+lbns r0 sort HASH("sortNI") 0 OccupantHash 1
+bnezal r0 jni
+lbns r0 sort HASH("sortAG") 0 OccupantHash 1
+bnezal r0 jag
+lbns r0 sort HASH("sortCO") 0 OccupantHash 1
+bnezal r0 jco
+lbns r0 sort HASH("sortC") 0 OccupantHash 1
+bnezal r0 jc
+lbns r0 sort HASH("sortPB") 0 OccupantHash 1
+bnezal r0 jpb
+lbns r0 sort HASH("sortU") 0 OccupantHash 1
+bnezal r0 ju
+lbns r0 sort HASH("sortH2O") 0 OccupantHash 1
+bnezal r0 jh2o
+lbns r0 sort HASH("sortVOL") 0 OccupantHash 1
+bnezal r0 jvol
+lbns r0 sort HASH("sortN") 0 OccupantHash 1
+bnezal r0 jn
+j st
+
+#compares hash value, selects output and returns.
+jfe:
+seq r0 r0 FE
+sbn sort HASH("sortFE") Output r0
+j ra
+jcu:
+seq r0 r0 CU
+sbn sort HASH("sortCU") Output r0
+j ra
+jau:
+seq r0 r0 AU
+sbn sort HASH("sortAU") Output r0
+j ra
+jsi:
+seq r0 r0 SI
+sbn sort HASH("sortSI") Output r0
+j ra
+jni:
+seq r0 r0 NI
+sbn sort HASH("sortNI") Output r0
+j ra
+jag:
+seq r0 r0 AG
+sbn sort HASH("sortAG") Output r0
+j ra
+jco:
+seq r0 r0 CO
+sbn sort HASH("sortCO") Output r0
+j ra
+jc:
+seq r0 r0 C
+sbn sort HASH("sortC") Output r0
+j ra
+jpb:
+seq r0 r0 PB
+sbn sort HASH("sortPB") Output r0
+j ra
+ju:
+seq r0 r0 U
+sbn sort HASH("sortU") Output r0
+j ra
+jh2o:
+seq r0 r0 H2O
+sbn sort HASH("sortH2O") Output r0
+j ra
+jvol:
+seq r0 r0 VOL
+sbn sort HASH("sortVOL") Output r0
+j ra
+jn:
+seq r0 r0 N
+sbn sort HASH("sortN") Output r0
+j ra

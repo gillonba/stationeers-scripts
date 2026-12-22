@@ -1,0 +1,54 @@
+#Derived from CowsAreEvil's filtration script, this script is intended to work with 
+#filters in parallel.  Gas content on the input side is ignored, activating only with a 
+#minimum pressure.  Output pressure safeguards apply to BOTH outputs.  Filter should stop 
+#if the filter is empty.
+
+alias filtration db
+alias diode d0  #optional
+alias cooler d1 #optional
+
+alias filteron r10
+
+define MINTEMP 293  #Cool to this temperature Kelvin
+define MAXPRESSURE 5000 #Storage pressure kPa
+define MININPUTPRESSURE 1000  #Minimum pressure on the input side kPa
+
+start:
+yield
+#Check filters and set diodes
+ls r0 filtration 0 Quantity
+ls r1 filtration 1 Quantity
+min r2 r0 r1
+seqz r3 r2
+brdns diode 2
+s diode On r3
+max r3 r0 r1
+select r2 r2 r2 r3
+div r2 r2 100
+brdns diode 2
+s diode Setting r2
+snez r0 r0
+snez r1 r1
+or filteron r0 r1
+#Check cooler
+l r0 filtration TemperatureOutput
+sgt r0 r0 MINTEMP
+brdns cooler 2
+s cooler On r0
+#Check input pressure
+l r0 filtration PressureInput
+sgt r0 r0 MININPUTPRESSURE
+and filteron filteron r0
+#Check storage pressure
+l r0 filtration PressureOutput
+slt r0 r0 MAXPRESSURE
+and filteron filteron r0
+#Check waste pressure
+l r0 filtration PressureOutput2
+slt r0 r0 MAXPRESSURE
+and filteron filteron r0
+#Activate filtration if required
+s filtration Mode filteron
+seqz r0 filteron
+s filtration Open r0
+j start

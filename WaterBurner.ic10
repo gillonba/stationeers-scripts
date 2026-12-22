@@ -1,0 +1,20 @@
+
+alias waterBurner db
+
+alias turnOn r0
+alias inPressure r1
+alias outPressure r2
+alias pOk r3
+
+define MININPUTPRESSURE 5000
+define MAXOUTPUTPRESSURE 30000
+
+start:
+yield
+l inPressure waterBurner PressureInput
+l outPressure waterBurner PressureOutput
+sgt turnOn inPressure MININPUTPRESSURE
+sgt pOk outPressure MAXOUTPUTPRESSURE
+and turnOn turnOn outPressure
+s waterBurner On turnOn
+j start

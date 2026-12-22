@@ -1,0 +1,26 @@
+# Regulates atmosphere in a greenhouse.  Keeps o2 below a threshold, co2 and n2 above a 
+# threshold, temperature below a threshold, and presure within a range
+
+alias Sensor d0
+alias Exhaust d1
+alias Cooler d2 # Not Implemented
+alias O2In d3   # Not Implemented
+alias CO2In d4  # Not Implemented
+alias N2In d5   # Not Implemented
+
+define MINO2 80
+
+alias TMoles r1
+alias O2 r2
+
+start:
+
+l TMoles Sensor TotalMoles
+l O2 Sensor RatioOxygen
+mul O2 O2 TMoles
+sgt O2 O2 MINO2
+s Exhaust On O2
+
+yield
+j start
+

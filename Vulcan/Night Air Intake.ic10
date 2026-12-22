@@ -1,0 +1,59 @@
+
+define maxAtmoT 420
+define atmoStorageReleaseP 20000
+define atmoStorageReleaseT 423 #150 C
+define atmoStorageMaxP 50000
+define activeVentHash -1129453144
+define poweredVentHash 938836756
+define poweredVentLargeHash -785498334
+
+alias AtmoTank d0
+alias AtmoReleaseValve d1
+alias PolReleaseValve d2
+alias AtmoSensor d3
+alias PolLSensor d4
+alias PolGSensor d5
+
+alias atmoIn r0
+alias atmoT r1
+alias atmoStoredP r2
+alias atmoStoredT r3
+alias atmoStoredOverTemp r4
+alias atmoStoredOverTempMinP r5
+alias atmoRelease r6
+alias polLT r7
+alias polGT r8
+alias polRelease r9
+
+start:
+yield
+
+#Let atmo in?
+l atmoT AtmoSensor Temperature
+slt atmoIn atmoT maxAtmoT
+sb activeVentHash Mode 1
+sb poweredVentHash Mode 1
+sb poweredVentLargeHash Mode 1
+sb activeVentHash On atmoIn
+sb poweredVentHash On atmoIn
+sb poweredVentLargeHash On atmoIn
+
+#release atmo?
+l atmoStoredP AtmoTank Pressure
+l atmoStoredT AtmoTank Temperature
+sgt atmoRelease atmoStoredP atmoStorageReleaseP
+####### If the temp is 150, release, but only if the pressure is over 1 MPA.  This will allow us to purge if we dump too much heat into the system, but leave some pressure for additional dumping.
+sgt atmoStoredOverTemp atmoStoredT atmoStorageReleaseT
+sgt atmoStoredOverTempMinP atmoStoredP 1000
+and atmoStoredOverTemp atmoStoredOverTemp atmoStoredOverTempMinP
+or atmoRelease atmoRelease atmoStoredOverTemp 
+#######
+s AtmoReleaseValve On atmoRelease
+
+#release hot polutant?
+l polGT PolGSensor Temperature
+l polLT PolLSensor Temperature
+sgt polRelease polGT polLT
+s PolReleaseValve On polRelease
+
+j start

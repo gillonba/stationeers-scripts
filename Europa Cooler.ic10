@@ -1,0 +1,25 @@
+
+alias sensor d0
+alias cooler d2
+alias output d5
+
+alias curTemp r0
+alias coolerOn r1
+alias outputOn r2
+
+define MINTEMP 293 #20 C
+define MAXSAFE 302 #29 C
+
+start:
+yield
+l curTemp sensor Temperature
+
+#Check cooler
+sgt coolerOn curTemp MINTEMP
+s cooler On coolerOn 
+
+#Check release
+slt outputOn curTemp MAXSAFE
+s output On outputOn
+
+j start

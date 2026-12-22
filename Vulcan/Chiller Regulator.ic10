@@ -1,0 +1,17 @@
+# Intended to control a wall cooler on Vulcan; keeps the room between 20 and 25, only if the outside is cool enough to support a wall cooler (within 200 degrees)
+
+define minRT 293
+define maxRT 298
+
+alias regulator d0
+alias pipeAnalyzer d1
+
+alias pipeTemp r0
+alias status r1
+
+start:
+yield
+l pipeTemp pipeAnalyzer Temperature
+slt status pipeTemp minRT
+s regulator On status
+j start

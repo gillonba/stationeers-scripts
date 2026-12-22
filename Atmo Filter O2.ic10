@@ -1,0 +1,18 @@
+alias filtration db
+alias sensor d0  #optional
+
+alias filteron r1
+alias curPressure r2
+alias curO2 r3
+alias curRelPressureO2 r4
+
+define maxRelPressureO2 20 # kPa
+
+loop:
+yield
+l curPressure d0 Pressure 
+l curO2 d0 RatioOxygen 
+mul curRelPressureO2 curPressure curO2
+sgt filteron curRelPressureO2 maxRelPressureO2
+s filtration Mode filteron
+j loop

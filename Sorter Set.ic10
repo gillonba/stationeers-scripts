@@ -1,0 +1,17 @@
+
+alias itemTypeMem d0
+alias logicSorter d1
+
+define steel HASH("ItemSteelIngot")
+
+alias sorterInstruction r0
+alias itemType r1
+
+#set the sorter instruction
+l itemType itemTypeMem Setting
+s logicSorter Mode 1 # Any.  Not _sure_ this is necessary but it's in the wiki sample
+clr logicSorter # Clear the sorter's stack
+# sll sorterInstruction itemType 8
+sll sorterInstruction steel 8
+or sorterInstruction sorterInstruction SorterInstruction.FilterPrefabHashEquals
+put logicSorter 0 sorterInstruction # Put the instruction in the sorter's memory

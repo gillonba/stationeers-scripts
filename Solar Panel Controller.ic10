@@ -1,0 +1,65 @@
+#2 Axis solar panel tracker
+#Data port on Daylight sensor (on ground) & Solar
+#Panel power port must be pointed in same direction
+#(doesn't care about direction, other than must be
+# pointed in same direction)
+# Updated to redirect panel position for nightime
+define Sensor 1076425094  #Daylight Sensor
+alias Horz r0
+alias Vert r1
+alias Daytime r2
+alias StartHAngle r3
+alias PrevVAngle r4
+alias Var1 r5
+alias Var2 r6
+define SP1 -2045627372 #single port solar
+define SP2 -539224550   #dual port solar
+define SP3 -934345724 #single port heavy solar
+define SP4 -1545574413 #dual port heavy solar
+define SP5 1945473703
+define SP6 -2049226859
+define SP7 939649277
+define SP8 -295209029
+#Init
+move PrevVAngle 180
+move StartHAngle 0
+
+Start:
+lb Horz Sensor Horizontal Average
+lb Vert Sensor Vertical Average
+sle Daytime Vert 89.99 #0 = Night, 1 = Day
+SkyScan:
+sgt Var1 PrevVAngle 90 #last angle below horizon?
+sle Var2 Vert 90 #current angle above horizon?
+mul Var1 Var1 Var2 #perform AND function
+beqz Var1 Check #not start of day, skip
+add StartHAngle Horz 0 #store daytime start angle
+Check:
+add PrevVAngle Vert 0 #store current angle as prev
+bnez Daytime MoveSolar #daytime, move panels
+NightTime:
+sleep 20 #pause for sun to fall below horizon
+add Horz StartHAngle 0 #set to last found sunrise
+move Vert 90 #set to horizon
+MoveSolar:
+s db Setting StartHAngle #display stored sunrise
+sub Horz Horz 90
+sub Vert 90 Vert
+sb SP1 Horizontal Horz
+sb SP1 Vertical Vert
+sb SP2 Horizontal Horz
+sb SP2 Vertical Vert
+sb SP3 Horizontal Horz
+sb SP3 Vertical Vert
+sb SP4 Horizontal Horz
+sb SP4 Vertical Vert
+sb SP5 Horizontal Horz
+sb SP5 Vertical Vert
+sb SP6 Horizontal Horz
+sb SP6 Vertical Vert
+sb SP7 Horizontal Horz
+sb SP7 Vertical Vert
+sb SP8 Horizontal Horz
+sb SP8 Vertical Vert
+yield
+j Start

@@ -1,0 +1,37 @@
+# Intended to control a wall cooler on Vulcan; keeps the room between 20 and 25, only if the outside is cool enough to support a wall cooler (within 200 degrees)
+
+define minRT 293
+define maxRT 298
+define maxOT 493
+
+alias cooler d0
+alias roomTempSens d1
+alias outsideTempSens d2
+
+alias rt r0
+alias ot r1
+alias coolerStatus r2
+alias onOk r3
+alias otOk r4
+
+start:
+yield
+l rt roomTempSens Temperature
+l ot outsideTempSens Temperature
+l coolerStatus cooler On
+slt otOk ot maxOT
+beq coolerStatus 1 isOn
+beq coolerStatus 1 isOff
+
+
+isOn:
+sgt onOk rt minRT
+and onOk onOk otOk
+s cooler On onOk
+j start
+
+isOff:
+sgt onOk rt maxRT
+and onOk onOk otOk
+s cooler On onOk
+j start

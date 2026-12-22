@@ -1,0 +1,41 @@
+#A simple mix controller for 50/50 N2O and 
+#Volatiles.  Connects to two pumps and a sensor 
+#on the output pipe.  Pressurizes the output 
+#pipe to MAXPRESSURE kpa.
+#TODO: add support for a toggle switch
+#TODO: add separate MAXPRESSURE values for ignited vs. cold
+
+alias Sensor d0
+alias N2OIn d1
+alias VolIn d2
+
+alias pctVol r0
+alias pctN2O r1
+alias curPressure r2
+
+#l maxPressure 5000
+define MAXPRESSURE 5000
+
+main:
+yield
+l pctVol Sensor RatioVolatiles
+l pctN2O Sensor RatioNitrousOxide
+l curPressure Sensor Pressure
+
+bgt curPressure MAXPRESSURE overPressure
+bgt pctVol pctN2O needN2O
+bgt pctN2O pctVol needVol
+j main
+
+overPressure:
+s N2OIn On 0
+s VolIn On 0
+j main
+needN2O:
+s N2OIn On 1
+s VolIn On 0
+j main
+needVol:
+s N2OIn On 0
+s VolIn On 1
+j main

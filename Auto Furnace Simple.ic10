@@ -1,0 +1,72 @@
+# Simple autofurnace script; keeps the furnace hot, purges when the pressure gets too high
+# 4: prime
+# 3: heat
+# 2: purge
+# 1: ready
+
+define maxP 50000
+define maxT 1200
+define minP 1000
+define minT 900
+define primeP 100
+
+alias furnace d0
+alias heat d1
+alias exhaust d2
+alias valve d3  # A digital chute valve on the input
+
+alias temp r0
+alias pressure r1
+
+l temp furnace Temperature
+l pressure furnace Pressure
+s furnace Open 1
+
+ble pressure primeP prime
+bgt pressure maxP purge
+yield
+j ready
+
+prime:
+l pressure furnace Pressure
+bge pressure primeP ready
+s db Setting 4
+s heat On 1
+s exhaust On 0
+s valve Open 0
+yield
+j prime
+
+heat:
+l temp furnace Temperature
+bge temp maxT ready
+l pressure furnace Pressure
+bge pressure maxP purge
+s db Setting 3
+s heat On 1
+s exhaust On 0
+s valve Open 0
+yield
+j heat
+
+purge:
+l pressure furnace Pressure
+blt pressure minP ready
+s db Setting 2
+s heat On 0
+s exhaust On 1
+s valve Open 0
+yield
+j purge
+
+ready:
+l temp furnace Temperature
+ble temp minT heat
+l pressure furnace Pressure
+bge pressure maxP purge
+s db Setting 1
+s heat On 0
+s exhaust On 0
+s valve Open 1
+yield
+j ready
